@@ -5,6 +5,6 @@
 
 local Types = require(script.Parent.Types)
 
-local config: Types.GameConfig = require(script.Parent.Games.Template)
+local config: Types.GameConfig = require(script.Parent.Games.CrystalDepths)
 
 return config

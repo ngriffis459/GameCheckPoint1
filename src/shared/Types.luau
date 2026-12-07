@@ -61,6 +61,7 @@ export type BuffEffect = {
 	hugeChance: number?,
 	coins: number?, -- multiplier on currency earned
 	hatchSpeed: number?,
+	breakableSpawn: number?, -- area-wide breakable spawn rate multiplier (weather)
 }
 
 export type BuffSource =
