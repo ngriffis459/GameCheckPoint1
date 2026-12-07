@@ -109,6 +109,12 @@ local function updateWeather(now: number): boolean
 		if not prev or prev.id ~= id then
 			changed = true
 			Events.WeatherChanged:Fire(area.id, id)
+			local def = id and weatherById[id]
+			local buff = def and def.buff and Buffs.getDef(def.buff)
+			Breakables.setSpawnMultiplier(
+				area.id,
+				if buff then buff.effect.breakableSpawn or 1 else 1
+			)
 		end
 		currentWeather[area.id] = { id = id, endsAt = endsAt }
 	end

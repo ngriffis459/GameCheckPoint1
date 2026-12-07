@@ -3,7 +3,22 @@
 -- Two-phase bootstrap: init() every system (wire dependencies, synchronous),
 -- then start() every system (long-running work).
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
 local Net = require(script.Net)
+
+-- Fail fast on broken game content (unknown ids, empty eggs, typos).
+do
+	local Shared = ReplicatedStorage:WaitForChild("Shared")
+	local problems = require(Shared.ValidateConfig)(require(Shared.ActiveGame))
+	for _, problem in problems do
+		warn(`[Config] {problem}`)
+	end
+	if #problems > 0 and RunService:IsStudio() then
+		error(`[Config] {#problems} problem(s) in the active game config; see warnings above`)
+	end
+end
 
 Net.init()
 

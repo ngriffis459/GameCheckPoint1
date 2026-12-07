@@ -64,6 +64,12 @@ local alive: { [number]: Breakable } = {}
 local aliveCount: { [string]: number } = {}
 local nextId = 1
 local focus: { [Player]: number } = {}
+local spawnMultiplier: { [string]: number } = {}
+
+-- Area-wide spawn rate boost (e.g. Geode Burst weather), set by LiveEvents.
+function Breakables.setSpawnMultiplier(areaId: string, mult: number)
+	spawnMultiplier[areaId] = mult
+end
 
 -- Pending client updates, flushed every BATCH_INTERVAL.
 local pendingSpawns: { { any } } = {}
@@ -329,8 +335,10 @@ function Breakables.start()
 		while true do
 			task.wait(SPAWN_INTERVAL)
 			for _, area in ActiveGame.areas do
-				local missing = area.maxBreakables - (aliveCount[area.id] or 0)
-				for _ = 1, math.min(missing, 5) do
+				local mult = spawnMultiplier[area.id] or 1
+				local cap = math.floor(area.maxBreakables * mult)
+				local missing = cap - (aliveCount[area.id] or 0)
+				for _ = 1, math.min(missing, math.ceil(5 * mult)) do
 					if not Breakables.spawn(area.id, pickKind()) then
 						break
 					end

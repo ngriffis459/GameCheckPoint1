@@ -70,7 +70,7 @@ local function inArena(player: Player, center: Vector3): boolean
 		and (root.Position - center).Magnitude <= cfg.arenaRadius
 end
 
-local function highestArea(profile: Types.PlayerProfile): string
+local function highestAreaOf(profile: Types.PlayerProfile): string
 	local best, bestOrder = ActiveGame.areas[1].id, 0
 	for _, id in profile.unlockedAreas do
 		local order = areaOrder[id] or 0
@@ -95,23 +95,50 @@ local function state()
 	}
 end
 
-local function start(slot: number)
-	local boss = cfg.bosses[Clock.rotate(ActiveGame.id, "boss", #cfg.bosses, slot)]
-	if not boss then
-		return
+-- The boss for a slot is the tier matching the highest area any player in
+-- the server has unlocked; ties between bosses of one tier rotate per slot.
+local function pickBoss(slot: number, highestOrder: number): Types.BossDef?
+	local bestOrder = 0
+	for _, boss in cfg.bosses do
+		local order = areaOrder[boss.tierAreaId] or 0
+		if order <= highestOrder and order > bestOrder then
+			bestOrder = order
+		end
 	end
-	-- HP scales with the strongest area among players in the server and
-	-- with player count.
-	local scale = 1
+	local tier = {}
+	for _, boss in cfg.bosses do
+		if (areaOrder[boss.tierAreaId] or 0) == bestOrder then
+			table.insert(tier, boss)
+		end
+	end
+	if #tier == 0 then
+		return cfg.bosses[1]
+	end
+	return tier[Clock.rotate(ActiveGame.id, "boss", #tier, slot)]
+end
+
+local function start(slot: number)
 	local count = 0
+	local highest = 1
+	local highestArea = ActiveGame.areas[1].id
 	for _, player in Players:GetPlayers() do
 		local profile = PlayerData.get(player)
 		if profile then
 			count += 1
-			local area = highestArea(profile)
-			scale = math.max(scale, (areaHp[area] or 1) / (areaHp[boss.tierAreaId] or 1))
+			local area = highestAreaOf(profile)
+			if (areaOrder[area] or 0) > highest then
+				highest = areaOrder[area]
+				highestArea = area
+			end
 		end
 	end
+	local boss = pickBoss(slot, highest)
+	if not boss then
+		return
+	end
+	-- HP scales up only if players are past the boss's tier (e.g. a pool
+	-- with fewer bosses than areas), and with player count.
+	local scale = math.max(1, (areaHp[highestArea] or 1) / (areaHp[boss.tierAreaId] or 1))
 	local hp = boss.baseHp * scale * (1 + cfg.hpPerExtraPlayer * math.max(count - 1, 0))
 	fight = {
 		boss = boss,
