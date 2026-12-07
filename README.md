@@ -64,6 +64,11 @@ committed model files and "free Robux" text.
 
 ## Checks
 
+Before every push run `bash scripts/check.sh` (compliance, stylua, selene,
+tests, rojo build: the same steps as CI). `bash scripts/install-hooks.sh`
+makes git run it automatically on `git push`.
+
+
 - Format: `stylua src tests`
 - Lint: `selene src`
 - Pure logic tests: `luau tests/pure.spec.luau`, `tests/balance.spec.luau`, `tests/clock.spec.luau`
