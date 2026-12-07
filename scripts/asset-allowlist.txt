@@ -1,0 +1,1 @@
+# One asset id per line. Only ids for assets you uploaded yourself.
