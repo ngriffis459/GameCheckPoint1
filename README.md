@@ -11,12 +11,19 @@ progression) are written once and shared.
 3. Start syncing: `rojo serve`
 4. In Roblox Studio, connect with the Rojo plugin.
 
+To just open and play the place, see [docs/PLAYTEST.md](docs/PLAYTEST.md).
+`bash scripts/build.sh` writes `build/Game.rbxlx`.
+
 ## Making a new simulator
 
 1. Copy `src/shared/Games/Template` to `src/shared/Games/<YourGame>`.
 2. Edit its rarities, pets, eggs, areas and monetization ids.
 3. Point `src/shared/ActiveGame.luau` at the new folder.
 4. Add the game's models under `ReplicatedStorage/Assets`.
+
+The map is generated from the active game's areas, eggs and bosses by
+`Server/Systems/World`, so a new game gets a playable layout for free. To use
+a hand-built map, add `Workspace/Map` with the tags in `Shared/MapTags`.
 
 ## Structure
 
@@ -34,6 +41,13 @@ else is a ModuleScript with `init()` and `start()`, started in two phases.
 - Every remote is listed in `src/shared/Remotes.luau` and goes through `Net`.
 - Odds are shown before any paid random item, and paid eggs are hidden where
   Roblox restricts them.
+
+## Account safety
+
+Read [docs/COMPLIANCE.md](docs/COMPLIANCE.md) before adding purchases,
+rewards, text or assets. `scripts/compliance-check.sh` runs in CI and blocks
+`loadstring`, `require(<asset id>)`, HttpService, unlisted asset ids,
+committed model files and "free Robux" text.
 
 ## Checks
 
