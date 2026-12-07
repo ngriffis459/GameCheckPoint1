@@ -67,9 +67,12 @@ local tracked: { Tracked } = {}
 local updaterRunning = false
 
 local function setEnabled(instance: Instance, on: boolean)
-	if instance:IsA("ParticleEmitter") or instance:IsA("Trail") or instance:IsA("Light") then
-		instance.Enabled = on
-	elseif instance:IsA("Highlight") then
+	if
+		instance:IsA("ParticleEmitter")
+		or instance:IsA("Trail")
+		or instance:IsA("Light")
+		or instance:IsA("Highlight")
+	then
 		instance.Enabled = on
 	elseif instance:IsA("BasePart") then
 		instance.LocalTransparencyModifier = if on then 0 else 1
