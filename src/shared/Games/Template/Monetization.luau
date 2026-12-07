@@ -16,8 +16,6 @@ local monetization: Types.MonetizationConfig = {
 		-- Luck (stack)
 		Lucky = { id = 0, robux = 299, grantsBuff = "Lucky", paidRandom = true },
 		SuperLucky = { id = 0, robux = 799, grantsBuff = "SuperLucky", paidRandom = true },
-		-- Season premium track (re-sold each season)
-		SeasonPass = { id = 0, robux = 399 },
 		-- Anchor
 		ShinyHunter = { id = 0, robux = 1_199, grantsBuff = "ShinyHunter", paidRandom = true },
 		HugeHunter = { id = 0, robux = 1_499, grantsBuff = "HugeHunter", paidRandom = true },
@@ -27,6 +25,10 @@ local monetization: Types.MonetizationConfig = {
 		LuckPotion = { id = 0, robux = 49, grantsBuff = "LuckPotion", paidRandom = true },
 		ShinyPotion = { id = 0, robux = 99, grantsBuff = "ShinyPotion", paidRandom = true },
 		ServerLuck = { id = 0, robux = 199, grantsBuff = "ServerLuck", paidRandom = true }, -- announces the buyer
+		-- Season pass: a new product id each season (season pets are never re-sold)
+		SeasonPremium = { id = 0, robux = 399 },
+		SeasonTierSkip1 = { id = 0, robux = 49 },
+		SeasonTierSkip10 = { id = 0, robux = 399 },
 	},
 }
 

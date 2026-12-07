@@ -299,38 +299,65 @@ export type GiantChestConfig = {
 	warnSeconds: number,
 }
 
-export type QuestGoal =
+export type QuestType =
 	"HatchEggs"
-	| "BreakObjects"
-	| "DefeatBoss"
+	| "BreakBreakables"
+	| "BreakGiantChest"
+	| "JoinBoss"
+	| "CraftVariant"
+	| "PlayWithFriend" -- minutes in a server with a friend
 	| "EarnCoins"
-	| "CraftPets"
-	| "PlayWithFriends"
+	| "HatchDuringWeather"
 
 export type QuestDef = {
 	id: string,
-	cadence: "Daily" | "Weekly",
-	goal: QuestGoal,
-	target: number,
-	areaId: string?,
-	rewardCoins: number?,
-	rewardBuff: string?,
-	seasonXp: number,
+	type: QuestType,
+	weight: number,
+	countByArea: { [string]: number }, -- player's highest area id -> target
+	filter: { kind: BreakableKind?, variant: VariantId?, weatherId: string? }?,
+	rewards: { gems: number, seasonXp: number, buffId: string? },
 }
 
-export type SeasonTier = {
-	xp: number, -- cumulative XP to reach this tier
-	free: { coins: number?, buff: string?, egg: string?, petId: string? }?,
-	premium: { coins: number?, buff: string?, egg: string?, petId: string? }?,
+export type QuestConfig = {
+	dailyCount: number,
+	weeklyCount: number,
+	daily: { QuestDef },
+	weekly: { QuestDef },
+	dailyCompletionBonus: { gems: number, buffId: string? },
+	freeRerollsPerDay: number,
 }
 
-export type SeasonConfig = {
+export type SeasonReward = {
+	gems: number?,
+	buffId: string?,
+	petId: string?,
+	huge: boolean?,
+	traitShards: number?,
+	title: string?,
+	eggSkin: string?,
+}
+
+export type SeasonDef = {
 	id: string,
 	displayName: string,
-	startsAt: number, -- unix time
+	startsAt: number, -- unix, UTC
 	endsAt: number,
-	premiumProduct: string, -- key in monetization.gamePasses
-	tiers: { SeasonTier },
+	xpPerTier: number,
+	tiers: number,
+	free: { [number]: SeasonReward },
+	premium: { [number]: SeasonReward },
+	premiumProduct: string, -- developer product name
+	tierSkipProducts: { [string]: number }, -- product name -> tiers granted
+	premiumXpBonus: number,
+	xpSources: {
+		daily: number,
+		dailyBonus: number,
+		weekly: number,
+		boss: number,
+		bossDailyCap: number,
+		giantChest: number,
+		giantChestDailyCap: number,
+	},
 }
 
 export type GameConfig = {
@@ -357,10 +384,8 @@ export type GameConfig = {
 	worldBoss: WorldBossConfig,
 	giantChest: GiantChestConfig,
 	weatherSlotSeconds: number, -- each area rolls weather once per slot
-	quests: { QuestDef },
-	dailyQuestCount: number,
-	weeklyQuestCount: number,
-	season: SeasonConfig,
+	quests: QuestConfig,
+	season: SeasonDef,
 	monetization: MonetizationConfig,
 }
 
@@ -400,15 +425,32 @@ export type PlayerProfile = {
 	onboardingProgress: number,
 	starterPackSeen: boolean,
 	shopPurchases: { restock: number, counts: { [string]: number } }, -- per-player stock limits
-	quests: { [string]: number }, -- active quest id -> progress
-	questsResetAt: { daily: number, weekly: number },
-	season: {
-		id: string,
-		xp: number,
-		premium: boolean,
-		claimedFree: { number },
-		claimedPremium: { number },
-	},
+	quests: QuestState,
+	season: SeasonState,
+	titles: { string },
+	eggSkins: { string },
+}
+
+export type ActiveQuest = { id: string, target: number, progress: number, claimed: boolean }
+
+export type QuestState = {
+	daily: { ActiveQuest },
+	weekly: { ActiveQuest },
+	dailyAt: number, -- UTC day start these dailies belong to
+	weeklyAt: number, -- UTC week start (Monday)
+	rerollsUsed: number,
+	bonusClaimed: boolean,
+}
+
+export type SeasonState = {
+	id: string,
+	xp: number,
+	premium: boolean,
+	claimedFree: { number },
+	claimedPremium: { number },
+	capDay: number, -- UTC day start for the daily XP caps
+	bossXpToday: number,
+	chestXpToday: number,
 }
 
 return nil

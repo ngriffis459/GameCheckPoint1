@@ -24,5 +24,6 @@ return table.freeze({
 	BossDefeated = Signal.new() :: Signal.Signal<Player, string>,
 	BossJoined = Signal.new() :: Signal.Signal<Player, string>,
 	GiantChestBroken = Signal.new() :: Signal.Signal<Player, string>, -- area id
+	QuestClaimed = Signal.new() :: Signal.Signal<Player, string>,
 	WeatherChanged = Signal.new() :: Signal.Signal<string, string?>, -- area id, weather id
 })

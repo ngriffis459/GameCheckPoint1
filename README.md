@@ -51,6 +51,7 @@ else is a ModuleScript with `init()` and `start()`, started in two phases.
 - `Pets`, `Hatching`, `Breakables`, `Onboarding`: the pet engine and core loop.
 - `LiveEvents`: Area Weather, server shop, Giant Chest and the weekly Luck Storm, all from `Shared/Clock` so every server agrees.
 - `WorldBoss`: a shared boss fight every 30 minutes (15 during the storm).
+- `Quests` and `Season`: daily and weekly quests from server events, and the season pass with free and premium tracks.
 - `Social`: friend and group luck, the Server Luck product, cross-server announcements.
 - `Events` (bus) and `Net` (rate-limited remotes) sit beside the systems.
 
