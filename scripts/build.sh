@@ -10,6 +10,7 @@ if grep -qE '^[A-Za-z]+[[:space:]]*=[[:space:]]*"[^"]+/[^"]+@' wally.toml; then
 	wally install
 fi
 
-mkdir -p build
+# wally removes Packages/ when there are no shared deps; Rojo needs it to exist.
+mkdir -p build Packages ServerPackages
 rojo build default.project.json -o build/Game.rbxlx
 echo "Built build/Game.rbxlx"
