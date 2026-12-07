@@ -1,4 +1,4 @@
-# Game #1: Crystal Depths
+# Game #1: Pet Universe: Crystal Depths
 
 Design spec batch 2 (2026-12-07). This is the content for the first game built
 on the framework, plus the events calendar and UI rules that every game shares.
@@ -19,9 +19,12 @@ climbs up out of the dark every 30 minutes.
   instead of side-by-side worlds, and a glowing-crystal-in-the-dark look
   instead of bright grass worlds. Every layer has one signature crystal color,
   so screenshots read instantly.
-- **Title candidates:** "Crystal Depths", "Dig Pets: Crystal Depths", "Pet Diggers".
-  Recommended: **Pet Diggers: Crystal Depths**. It names the genre for search,
-  and the subtitle carries the theme.
+- **Title: Pet Universe: Crystal Depths** (chosen by Nick). "Pet" leads for
+  search and the subtitle carries the theme. Config: `displayName = "Pet Universe: Crystal Depths"`,
+  folder/id stays `CrystalDepths`.
+- **Franchise:** later simulators on this framework can use the same pattern,
+  "Pet Universe: <Theme>", so players recognize the series. Cross-promote between
+  games with the group and a portal or banner that leads to the next game.
 - **Icon:** one Huge pet's face lit from below by a glowing crystal, warm
   orange/gold rim light on a deep purple background.
 - **Thumbnails (A/B test these two first):**
