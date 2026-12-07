@@ -164,11 +164,31 @@ export type WeeklyEventConfig = {
 	buff: string,
 }
 
+-- Look of an area: floor, props and the lighting the client blends to when a
+-- player walks in. Purely visual; nothing here affects gameplay.
+export type AreaDecor = "Trees" | "Crystals" | "Lava" | "Clouds" | "VoidShards"
+
+export type AreaTheme = {
+	floorColor: Color3,
+	floorMaterial: Enum.Material,
+	wallColor: Color3,
+	accentColor: Color3, -- gates, glowing props
+	decor: AreaDecor,
+	clockTime: number, -- 0-24
+	ambient: Color3,
+	outdoorAmbient: Color3,
+	brightness: number,
+	fogColor: Color3, -- Atmosphere color
+	haze: number, -- Atmosphere haze, 0-10
+	density: number, -- Atmosphere density, 0-1
+}
+
 export type AreaDef = {
 	id: string,
 	displayName: string,
 	order: number,
 	unlockCost: number,
+	theme: AreaTheme?,
 }
 
 export type PetSystemConfig = {
