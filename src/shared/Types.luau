@@ -125,11 +125,20 @@ export type ServerShopConfig = {
 	stock: { ShopStock },
 }
 
+export type OnboardingStep = {
+	id: string,
+	text: string,
+	completeOn: "Hatch" | "FocusBreakable" | "EquipPet" | "UnlockArea" | "ClaimQuest",
+	count: number?,
+}
+
 export type OnboardingConfig = {
 	guaranteedRareByHatch: number, -- first Rare no later than this hatch
 	guaranteedEpicByHatch: number,
 	starterCoins: number, -- enough for the first hatch within ~30s
 	starterPackDelaySeconds: number,
+	steps: { OnboardingStep },
+	firstAreaTargetSeconds: number, -- balance target used by the balance test
 }
 
 export type SocialConfig = {
@@ -169,6 +178,9 @@ export type AreaDef = {
 	displayName: string,
 	order: number,
 	unlockCost: number,
+	baseHp: number, -- CoinPile HP in this area
+	baseCoins: number, -- CoinPile reward in this area
+	maxBreakables: number, -- alive at once in this area
 }
 
 export type PetSystemConfig = {
@@ -179,12 +191,19 @@ export type PetSystemConfig = {
 	baseEquipSlots: number,
 	baseStorage: number,
 	maxLuckMultiplier: number,
+	hatchCooldown: number, -- seconds per open; FastHatch halves it
+	hatchRange: number, -- studs from the egg stand
+	partyRange: number, -- studs: players near a Party Egg count toward minPlayers
+	levelPowerBonus: number, -- +fraction power per level above 1
 }
 
 export type ProductDef = {
 	id: number, -- Creator Dashboard id (0 until created)
 	robux: number, -- target price, for reference and balancing
 	grantsBuff: string?,
+	-- Roblox treats paid luck boosts like paid random items: show the numeric
+	-- effect before purchase and hide them where ArePaidRandomItemsRestricted.
+	paidRandom: boolean?,
 }
 
 export type MonetizationConfig = {
@@ -192,24 +211,40 @@ export type MonetizationConfig = {
 	developerProducts: { [string]: ProductDef },
 }
 
+export type BreakableKind = "CoinPile" | "Crystal" | "Chest" | "GiantChest"
+
+export type TraitEffect = {
+	power: number?, -- +fraction, e.g. 1 = x2 power
+	attackSpeed: number?,
+	coins: number?, -- +fraction on coins from this pet's hits
+	damageVs: { [BreakableKind]: number }?,
+	bossDamage: number?,
+	gemDrop: number?,
+	luck: number?, -- player-wide, capped by stackCap
+	goldenChance: number?, -- player-wide, capped by stackCap
+}
+
 export type TraitDef = {
 	id: string,
 	displayName: string,
-	weight: number, -- relative chance among traits
-	effect: BuffEffect, -- applied while the pet is equipped
-	powerMultiplier: number?,
-	scale: number?, -- visual size, e.g. Giant
+	weight: number,
+	effect: TraitEffect,
+	stackCap: number?, -- cap for player-wide effects (luck, goldenChance)
+	onlyFromAreas: { string }?,
+	announce: boolean,
 }
 
 export type BreakableDef = {
-	id: string,
-	displayName: string,
-	areaId: string,
-	health: number, -- damage needed, dealt by equipped pets' power
-	coins: number,
-	spawnWeight: number,
-	eggDropChance: number?, -- 1 in N to drop an egg
-	eggDrop: string?,
+	kind: BreakableKind,
+	hpMultiplier: number, -- x area baseHp
+	coinMultiplier: number, -- x area baseCoins
+	gemChance: number, -- 0-1
+	gems: number?,
+	potionTable: { { buffId: string, weight: number } }?,
+	potionChance: number?, -- 0-1
+	spawnWeight: number, -- 0 for timed kinds (GiantChest)
+	respawnSeconds: number?,
+	modelName: string,
 }
 
 export type BossDef = {
@@ -277,6 +312,7 @@ export type GameConfig = {
 	progression: ProgressionConfig,
 	weeklyEvent: WeeklyEventConfig,
 	traits: { TraitDef },
+	traitChance: number, -- 1 in N hatches gets a trait
 	breakables: { BreakableDef },
 	bosses: { BossDef },
 	quests: { QuestDef },
@@ -296,6 +332,7 @@ export type OwnedPet = {
 	level: number,
 	xp: number,
 	serial: number?,
+	locked: boolean,
 }
 
 export type PlayerProfile = {
@@ -304,6 +341,7 @@ export type PlayerProfile = {
 	rebirths: number,
 	unlockedAreas: { string },
 	pets: { [string]: OwnedPet }, -- keyed by uid
+	nextPetId: number,
 	equipped: { string }, -- list of uids
 	pity: { [string]: number }, -- eggId -> pity meter progress
 	totalHatches: number,
@@ -316,6 +354,8 @@ export type PlayerProfile = {
 	lastLogin: number,
 	lastCoinRate: number, -- coins/sec when last seen, for offline earnings
 	onboarded: boolean,
+	onboardingStep: number, -- index of the current onboarding step; > #steps when done
+	onboardingProgress: number,
 	starterPackSeen: boolean,
 	quests: { [string]: number }, -- active quest id -> progress
 	questsResetAt: { daily: number, weekly: number },

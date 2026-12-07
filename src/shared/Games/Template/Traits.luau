@@ -1,28 +1,69 @@
 --!strict
--- Every hatch rolls one trait. Traits make duplicates worth keeping and
--- create a "god roll" to chase (e.g. Shiny Void with Lucky).
+-- 1 in traitChance hatches rolls a trait (design spec section 4). Traits are
+-- a second axis of chase, so a Legendary with a great trait can beat a
+-- Mythic with none.
 
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local traits: { Types.TraitDef } = {
-	{ id = "None", displayName = "", weight = 70, effect = {} },
-	{ id = "Greedy", displayName = "Greedy", weight = 10, effect = { coins = 0.15 } },
-	{ id = "Speedy", displayName = "Speedy", weight = 10, effect = {}, powerMultiplier = 1.1 },
-	{ id = "Lucky", displayName = "Lucky", weight = 6, effect = { luck = 0.05 } },
 	{
-		id = "Giant",
-		displayName = "Giant",
-		weight = 3,
-		effect = {},
-		powerMultiplier = 1.25,
-		scale = 1.4,
+		id = "Swift",
+		displayName = "Swift",
+		weight = 30,
+		effect = { attackSpeed = 0.25 },
+		announce = false,
 	},
 	{
-		id = "Radiant",
-		displayName = "Radiant",
-		weight = 1,
-		effect = { shinyChance = 1.1, coins = 0.1 },
-		powerMultiplier = 1.2,
+		id = "Greedy",
+		displayName = "Greedy",
+		weight = 25,
+		effect = { coins = 0.2 },
+		announce = false,
+	},
+	{
+		id = "Miner",
+		displayName = "Miner",
+		weight = 20,
+		effect = { damageVs = { Crystal = 0.5 } },
+		announce = false,
+	},
+	{
+		id = "Titan",
+		displayName = "Titan",
+		weight = 12,
+		effect = { bossDamage = 0.6 },
+		announce = false,
+	},
+	{
+		id = "Treasure",
+		displayName = "Treasure",
+		weight = 8,
+		effect = { gemDrop = 1 },
+		announce = false,
+	},
+	{
+		id = "Lucky",
+		displayName = "Lucky",
+		weight = 4,
+		effect = { luck = 0.03 },
+		stackCap = 0.15,
+		announce = false,
+	},
+	{
+		id = "Midas",
+		displayName = "Midas",
+		weight = 0.8,
+		effect = { goldenChance = 0.25 },
+		stackCap = 0.5,
+		announce = false,
+	},
+	{
+		id = "Voidtouched",
+		displayName = "Voidtouched",
+		weight = 0.2,
+		effect = { power = 1 },
+		onlyFromAreas = { "TheVoid" },
+		announce = true,
 	},
 }
 
