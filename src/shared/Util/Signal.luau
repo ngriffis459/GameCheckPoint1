@@ -6,6 +6,7 @@ export type Connection = { Disconnect: (self: Connection) -> () }
 export type Signal<T...> = {
 	Connect: (self: Signal<T...>, fn: (T...) -> ()) -> Connection,
 	Fire: (self: Signal<T...>, T...) -> (),
+	FireSync: (self: Signal<T...>, T...) -> (), -- runs handlers in order; they must not yield
 	DisconnectAll: (self: Signal<T...>) -> (),
 }
 
@@ -31,6 +32,12 @@ function Signal.new<T...>(): Signal<T...>
 	function self.Fire(_: any, ...: T...)
 		for _, fn in handlers do
 			task.spawn(fn, ...)
+		end
+	end
+
+	function self.FireSync(_: any, ...: T...)
+		for _, fn in handlers do
+			fn(...)
 		end
 	end
 

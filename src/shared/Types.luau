@@ -13,6 +13,8 @@ export type RarityId =
 	| "Celestial"
 	| "Void"
 
+export type CurrencyId = "Coins" | "Gems" | "VoidShards" | "TraitShards"
+
 export type VariantId = "Normal" | "Golden" | "Rainbow"
 
 -- Effect layers stack: each rarity keeps every layer below it and adds one.
@@ -298,7 +300,7 @@ export type OwnedPet = {
 
 export type PlayerProfile = {
 	version: number,
-	coins: number,
+	currencies: { [CurrencyId]: number },
 	rebirths: number,
 	unlockedAreas: { string },
 	pets: { [string]: OwnedPet }, -- keyed by uid
@@ -309,8 +311,11 @@ export type PlayerProfile = {
 	activeBuffs: { [string]: number }, -- buff id -> expiry unix time
 	ownedPasses: { string },
 	processedReceipts: { [string]: boolean }, -- purchase ids already granted
+	receiptOrder: { string }, -- oldest first, capped so the profile can't grow forever
 	loginStreak: number,
 	lastLogin: number,
+	lastCoinRate: number, -- coins/sec when last seen, for offline earnings
+	onboarded: boolean,
 	starterPackSeen: boolean,
 	quests: { [string]: number }, -- active quest id -> progress
 	questsResetAt: { daily: number, weekly: number },

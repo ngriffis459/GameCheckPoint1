@@ -8,10 +8,10 @@ project files for sources.
 Tooling, two-phase bootstrap, typed remotes, shared types, and a
 config-driven Template game covering every system below.
 
-## Step 2: Core systems
+## Step 2: Core systems (PR 3)
 - Player data: session locking, autosave, versioned schema, receipt history
 - Secure remotes: type checks and rate limits on every handler
-- Currency, areas (cost grows by `areaCostGrowth`), rebirth, offline earnings, login streak
+- Currencies (Coins, Gems, Void Shards, Trait Shards), areas (cost grows by `areaCostGrowth`), rebirth, offline earnings, login streak
 - Purchases: idempotent ProcessReceipt, game pass checks, PolicyService gate for paid eggs
 
 ## Step 3: Pet engine and core loop

@@ -7,7 +7,7 @@ progression) are written once and shared.
 ## Development
 
 1. Install the toolchain with [Rokit](https://github.com/rojo-rbx/rokit): `rokit install`
-2. Install packages: `wally install`
+2. Install packages: `wally install` (ProfileStore)
 3. Start syncing: `rojo serve`
 4. In Roblox Studio, connect with the Rojo plugin.
 
@@ -35,7 +35,16 @@ else is a ModuleScript with `init()` and `start()`, started in two phases.
 - Odds are shown before any paid random item, and paid eggs are hidden where
   Roblox restricts them.
 
+## Systems (server)
+
+- `PlayerData`: ProfileStore session locking, autosave, migrations, batched replication. The only DataStore code.
+- `Economy`: currencies (Coins, Gems, Void Shards, Trait Shards), area unlocks, rebirth, offline earnings, login streak, starter coins.
+- `Buffs`: timed and permanent buffs from potions, passes, weather and more, stacked in one place.
+- `Purchases`: idempotent receipts saved before confirming, game passes, paid-egg policy gate.
+- `Events` (bus) and `Net` (rate-limited remotes) sit beside the systems.
+
 ## Checks
 
-- Format: `stylua src`
+- Format: `stylua src tests`
 - Lint: `selene src`
+- Pure logic tests: `luau tests/pure.spec.luau`
