@@ -36,3 +36,10 @@ jobs:
           wally install
           mkdir -p build
           rojo build default.project.json -o build/Game.rbxlx
+
+      - name: Upload place file
+        uses: actions/upload-artifact@v4
+        with:
+          name: Game.rbxlx
+          path: build/Game.rbxlx
+          retention-days: 14
