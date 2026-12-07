@@ -30,6 +30,8 @@ jobs:
           curl -sSL -o luau.zip https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
           unzip -q luau.zip -d luau-bin
           ./luau-bin/luau tests/pure.spec.luau
+          ./luau-bin/luau tests/balance.spec.luau
+          ./luau-bin/luau tests/clock.spec.luau
 
       - name: Build place
         run: |
