@@ -48,6 +48,10 @@ else is a ModuleScript with `init()` and `start()`, started in two phases.
 - `Economy`: currencies (Coins, Gems, Void Shards, Trait Shards), area unlocks, rebirth, offline earnings, login streak, starter coins.
 - `Buffs`: timed and permanent buffs from potions, passes, weather and more, stacked in one place.
 - `Purchases`: idempotent receipts saved before confirming, game passes, paid-egg policy gate.
+- `Pets`, `Hatching`, `Breakables`, `Onboarding`: the pet engine and core loop.
+- `LiveEvents`: Area Weather, server shop, Giant Chest and the weekly Luck Storm, all from `Shared/Clock` so every server agrees.
+- `WorldBoss`: a shared boss fight every 30 minutes (15 during the storm).
+- `Social`: friend and group luck, the Server Luck product, cross-server announcements.
 - `Events` (bus) and `Net` (rate-limited remotes) sit beside the systems.
 
 ## Account safety
@@ -61,4 +65,4 @@ committed model files and "free Robux" text.
 
 - Format: `stylua src tests`
 - Lint: `selene src`
-- Pure logic tests: `luau tests/pure.spec.luau`
+- Pure logic tests: `luau tests/pure.spec.luau`, `tests/balance.spec.luau`, `tests/clock.spec.luau`

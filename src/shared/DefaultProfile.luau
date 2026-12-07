@@ -24,6 +24,7 @@ return table.freeze({
 	lastLogin = 0,
 	lastCoinRate = 0,
 	starterPackSeen = false,
+	shopPurchases = { restock = 0, counts = {} },
 	onboarded = false,
 	onboardingStep = 1,
 	onboardingProgress = 0,

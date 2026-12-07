@@ -25,6 +25,8 @@ local NAMES: { RemoteName } = {
 	"Rebirth", -- client -> server: rebirth for a permanent multiplier
 	"FocusBreakable", -- client -> server: send pets at a breakable id
 	"BreakableEvents", -- server -> client: batched spawn/hp/despawn updates
+	"LiveState", -- server -> client: weather, shop, boss, Giant Chest and event timers
+	"BuyShopItem", -- client -> server: buy a server shop slot
 }
 
 return table.freeze(NAMES)

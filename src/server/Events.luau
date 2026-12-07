@@ -22,4 +22,7 @@ return table.freeze({
 	BreakableBroken = Signal.new() :: Signal.Signal<Player, string>, -- breakable id
 	BossDamaged = Signal.new() :: Signal.Signal<Player, string, number>, -- boss id, damage
 	BossDefeated = Signal.new() :: Signal.Signal<Player, string>,
+	BossJoined = Signal.new() :: Signal.Signal<Player, string>,
+	GiantChestBroken = Signal.new() :: Signal.Signal<Player, string>, -- area id
+	WeatherChanged = Signal.new() :: Signal.Signal<string, string?>, -- area id, weather id
 })

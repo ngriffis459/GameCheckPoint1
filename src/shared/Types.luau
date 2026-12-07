@@ -116,6 +116,7 @@ export type ShopStock = {
 	kind: "Egg" | "Potion",
 	weight: number,
 	price: number,
+	currency: CurrencyId,
 	quantity: number, -- per player per restock
 }
 
@@ -250,13 +251,32 @@ export type BreakableDef = {
 export type BossDef = {
 	id: string,
 	displayName: string,
-	areaId: string,
-	health: number, -- scaled by player count at spawn
-	spawnEverySeconds: number,
-	fightSeconds: number,
-	minDamageShare: number, -- fraction of health needed to earn rewards
-	rewardEgg: string,
-	rewardCoins: number,
+	modelName: string,
+	baseHp: number,
+	tierAreaId: string, -- HP scales up if participants have later areas
+	attacks: { { id: string, cooldown: number, radius: number, stunSeconds: number } }, -- client telegraphs
+	rewards: { gems: number, voidShards: number?, traitShards: number },
+	drops: { { petId: string, chance: number, huge: boolean? } }, -- chance = 1 in N
+}
+
+export type WorldBossConfig = {
+	intervalSeconds: number,
+	stormIntervalSeconds: number, -- during the weekly event
+	warnSeconds: number,
+	maxFightSeconds: number,
+	arenaRadius: number, -- studs from the arena Center that count as joined
+	participationMinDamageShare: number,
+	participationMinSeconds: number,
+	hpPerExtraPlayer: number,
+	failRewardShare: number,
+	topDamageGemMultiplier: number,
+	bosses: { BossDef },
+}
+
+export type GiantChestConfig = {
+	intervalSeconds: number,
+	stormIntervalSeconds: number,
+	warnSeconds: number,
 }
 
 export type QuestGoal =
@@ -314,7 +334,9 @@ export type GameConfig = {
 	traits: { TraitDef },
 	traitChance: number, -- 1 in N hatches gets a trait
 	breakables: { BreakableDef },
-	bosses: { BossDef },
+	worldBoss: WorldBossConfig,
+	giantChest: GiantChestConfig,
+	weatherSlotSeconds: number, -- each area rolls weather once per slot
 	quests: { QuestDef },
 	dailyQuestCount: number,
 	weeklyQuestCount: number,
@@ -357,6 +379,7 @@ export type PlayerProfile = {
 	onboardingStep: number, -- index of the current onboarding step; > #steps when done
 	onboardingProgress: number,
 	starterPackSeen: boolean,
+	shopPurchases: { restock: number, counts: { [string]: number } }, -- per-player stock limits
 	quests: { [string]: number }, -- active quest id -> progress
 	questsResetAt: { daily: number, weekly: number },
 	season: {

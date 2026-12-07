@@ -122,6 +122,10 @@ function Breakables.spawn(areaId: string, kind: Types.BreakableKind): Breakable?
 	return b
 end
 
+function Breakables.isAlive(id: number): boolean
+	return alive[id] ~= nil
+end
+
 local function pickKind(): Types.BreakableKind
 	local pick = random:NextNumber() * spawnTotal
 	for _, def in spawnTable do
@@ -188,6 +192,9 @@ local function reward(b: Breakable)
 					Buffs.grant(player, potion)
 				end
 				Events.BreakableBroken:Fire(player, b.kind)
+				if giant then
+					Events.GiantChestBroken:Fire(player, b.areaId)
+				end
 			end
 		end
 	end

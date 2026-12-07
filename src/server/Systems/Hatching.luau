@@ -229,7 +229,18 @@ local function onHatch(player: Player, eggId: unknown, count: unknown)
 		return
 	end
 	lastHatch[player] = now
+	Hatching.hatch(player, profile, egg, n, partyBonus)
+end
 
+-- Rolls and grants n pets from an egg with no cost or range checks. Callers
+-- (the hatch remote, the server shop, boss rewards) must check those first.
+function Hatching.hatch(
+	player: Player,
+	profile: Profile,
+	egg: Types.EggDef,
+	n: number,
+	partyBonus: number
+): { OwnedPet }
 	local results: { OwnedPet } = {}
 	for _ = 1, n do
 		local hatchNumber = profile.totalHatches + 1

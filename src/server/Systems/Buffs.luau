@@ -20,9 +20,10 @@ for _, def in ActiveGame.buffs do
 	defs[def.id] = def
 end
 
--- Permanent buffs from non-profile sources (passes, weather, friends),
--- registered per player by other systems: player -> source key -> buff id.
-local external: { [Player]: { [string]: string } } = {}
+-- Buffs from non-profile sources (passes, weather, friends, events),
+-- registered per player by other systems: player -> source key -> effect.
+type ActiveBuff = { id: string, effect: Types.BuffEffect }
+local external: { [Player]: { [string]: ActiveBuff } } = {}
 
 function Buffs.getDef(buffId: string): Types.BuffDef?
 	return defs[buffId]
@@ -50,32 +51,40 @@ function Buffs.grant(player: Player, buffId: string, durationSeconds: number?): 
 	end)
 end
 
-function Buffs.setExternal(player: Player, sourceKey: string, buffId: string?)
+local function setRaw(player: Player, sourceKey: string, buff: ActiveBuff?)
 	local map = external[player]
 	if not map then
 		map = {}
 		external[player] = map
 	end
-	map[sourceKey] = buffId
+	map[sourceKey] = buff
+end
+
+-- Applies a config buff from an outside source; nil clears it.
+function Buffs.setExternal(player: Player, sourceKey: string, buffId: string?)
+	local def = buffId and defs[buffId]
+	setRaw(player, sourceKey, if def then { id = def.id, effect = def.effect } else nil)
+end
+
+-- Applies a computed effect (e.g. friend luck that depends on headcount).
+function Buffs.setExternalEffect(player: Player, sourceKey: string, effect: Types.BuffEffect?)
+	setRaw(player, sourceKey, if effect then { id = sourceKey, effect = effect } else nil)
 end
 
 -- Every buff currently affecting the player.
-function Buffs.active(player: Player, profile: Profile): { Types.BuffDef }
+function Buffs.active(player: Player, profile: Profile): { ActiveBuff }
 	local now = os.time()
-	local list = {}
+	local list: { ActiveBuff } = {}
 	for buffId, expiry in profile.activeBuffs do
 		local def = defs[buffId]
 		if def and expiry > now then
-			table.insert(list, def)
+			table.insert(list, { id = def.id, effect = def.effect })
 		end
 	end
 	local map = external[player]
 	if map then
-		for _, buffId in map do
-			local def = defs[buffId]
-			if def then
-				table.insert(list, def)
-			end
+		for _, buff in map do
+			table.insert(list, buff)
 		end
 	end
 	return list
