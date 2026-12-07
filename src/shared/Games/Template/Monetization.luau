@@ -16,6 +16,8 @@ local monetization: Types.MonetizationConfig = {
 		-- Luck (stack)
 		Lucky = { id = 0, robux = 299, grantsBuff = "Lucky" },
 		SuperLucky = { id = 0, robux = 799, grantsBuff = "SuperLucky" },
+		-- Season premium track (re-sold each season)
+		SeasonPass = { id = 0, robux = 399 },
 		-- Anchor
 		ShinyHunter = { id = 0, robux = 1_199, grantsBuff = "ShinyHunter" },
 		HugeHunter = { id = 0, robux = 1_499, grantsBuff = "HugeHunter" },

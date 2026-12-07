@@ -14,7 +14,9 @@ config-driven Template game covering every system below.
 - Currency, areas (cost grows by `areaCostGrowth`), rebirth, offline earnings, login streak
 - Purchases: idempotent ProcessReceipt, game pass checks, PolicyService gate for paid eggs
 
-## Step 3: Pet engine
+## Step 3: Pet engine and core loop
+- Breakables: equipped pets attack coin piles, chests and crystals (the main earning loop)
+- Pet traits rolled on every hatch
 - Server-side hatching: 1x, Triple, Auto, Fast; luck stack from buffs, capped
 - Shiny, Golden-on-hatch and Huge rolls; pity meter per egg
 - Crafting (5 to Golden, 5 Golden to Rainbow), equip, levels, Pet Index set rewards
@@ -22,6 +24,9 @@ config-driven Template game covering every system below.
 - Party Egg (3+ players) and weather-only eggs
 
 ## Step 4: Live and social systems, UI, effects
+- World Boss every 30 minutes per area, shared fight, rewards by damage share
+- Quest board (3 daily, 3 weekly) feeding season XP
+- Season pass with free and premium tracks
 - Area Weather rotation, server shop restocks, weekly Luck Storm event
 - Friend luck, group bonus, Server Luck product, cross-server announcements (MessagingService)
 - Leaderboards (weekly and all-time)
@@ -32,6 +37,7 @@ config-driven Template game covering every system below.
 Theme, full roster, Meshy models for key pets, thumbnail and icon.
 
 ## Later
+Egg mastery, Void Forge, rebirth tree, showcase plots, Hall of Fame, clans.
 Trading (after inventory is proven dupe-safe), subscription, limited event pets.
 
 ## Content cadence

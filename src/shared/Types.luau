@@ -190,6 +190,72 @@ export type MonetizationConfig = {
 	developerProducts: { [string]: ProductDef },
 }
 
+export type TraitDef = {
+	id: string,
+	displayName: string,
+	weight: number, -- relative chance among traits
+	effect: BuffEffect, -- applied while the pet is equipped
+	powerMultiplier: number?,
+	scale: number?, -- visual size, e.g. Giant
+}
+
+export type BreakableDef = {
+	id: string,
+	displayName: string,
+	areaId: string,
+	health: number, -- damage needed, dealt by equipped pets' power
+	coins: number,
+	spawnWeight: number,
+	eggDropChance: number?, -- 1 in N to drop an egg
+	eggDrop: string?,
+}
+
+export type BossDef = {
+	id: string,
+	displayName: string,
+	areaId: string,
+	health: number, -- scaled by player count at spawn
+	spawnEverySeconds: number,
+	fightSeconds: number,
+	minDamageShare: number, -- fraction of health needed to earn rewards
+	rewardEgg: string,
+	rewardCoins: number,
+}
+
+export type QuestGoal =
+	"HatchEggs"
+	| "BreakObjects"
+	| "DefeatBoss"
+	| "EarnCoins"
+	| "CraftPets"
+	| "PlayWithFriends"
+
+export type QuestDef = {
+	id: string,
+	cadence: "Daily" | "Weekly",
+	goal: QuestGoal,
+	target: number,
+	areaId: string?,
+	rewardCoins: number?,
+	rewardBuff: string?,
+	seasonXp: number,
+}
+
+export type SeasonTier = {
+	xp: number, -- cumulative XP to reach this tier
+	free: { coins: number?, buff: string?, egg: string?, petId: string? }?,
+	premium: { coins: number?, buff: string?, egg: string?, petId: string? }?,
+}
+
+export type SeasonConfig = {
+	id: string,
+	displayName: string,
+	startsAt: number, -- unix time
+	endsAt: number,
+	premiumProduct: string, -- key in monetization.gamePasses
+	tiers: { SeasonTier },
+}
+
 export type GameConfig = {
 	id: string,
 	displayName: string,
@@ -208,6 +274,13 @@ export type GameConfig = {
 	indexRewards: { IndexReward },
 	progression: ProgressionConfig,
 	weeklyEvent: WeeklyEventConfig,
+	traits: { TraitDef },
+	breakables: { BreakableDef },
+	bosses: { BossDef },
+	quests: { QuestDef },
+	dailyQuestCount: number,
+	weeklyQuestCount: number,
+	season: SeasonConfig,
 	monetization: MonetizationConfig,
 }
 
@@ -217,6 +290,7 @@ export type OwnedPet = {
 	variant: VariantId,
 	shiny: boolean,
 	huge: boolean,
+	trait: string?,
 	level: number,
 	xp: number,
 	serial: number?,
@@ -238,6 +312,15 @@ export type PlayerProfile = {
 	loginStreak: number,
 	lastLogin: number,
 	starterPackSeen: boolean,
+	quests: { [string]: number }, -- active quest id -> progress
+	questsResetAt: { daily: number, weekly: number },
+	season: {
+		id: string,
+		xp: number,
+		premium: boolean,
+		claimedFree: { number },
+		claimedPremium: { number },
+	},
 }
 
 return nil

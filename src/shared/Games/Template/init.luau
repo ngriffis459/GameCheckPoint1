@@ -59,6 +59,13 @@ local config: Types.GameConfig = {
 		durationHours = 2,
 		buff = "LuckStorm",
 	},
+	traits = require(script.Traits),
+	breakables = require(script.Breakables),
+	bosses = require(script.Bosses),
+	quests = require(script.Quests),
+	dailyQuestCount = 3,
+	weeklyQuestCount = 3,
+	season = require(script.Season),
 	monetization = require(script.Monetization),
 }
 
