@@ -52,6 +52,34 @@ export type PetDef = {
 	canBeHuge: boolean,
 }
 
+export type BuffEffect = {
+	luck: number?, -- multiplier added to the luck stack (0.2 = +20%)
+	goldenChance: number?, -- multiplier on Golden-on-hatch chance
+	shinyChance: number?, -- multiplier on Shiny chance
+	hugeChance: number?,
+	coins: number?, -- multiplier on currency earned
+	hatchSpeed: number?,
+}
+
+export type BuffSource =
+	"Potion"
+	| "Weather"
+	| "Friends"
+	| "ServerLuck"
+	| "Index"
+	| "Group"
+	| "Event"
+	| "Pass"
+
+export type BuffDef = {
+	id: string,
+	displayName: string,
+	source: BuffSource,
+	effect: BuffEffect,
+	durationSeconds: number?, -- nil = permanent while the source lasts
+	stackable: boolean, -- potions stack duration; others refresh
+}
+
 export type EggEntry = {
 	petId: string,
 	weight: number,
@@ -65,7 +93,73 @@ export type EggDef = {
 	price: number, -- coins, or developer product id when currency == "Robux"
 	entries: { EggEntry },
 	hugeChance: number, -- 1 in N, 0 = never
-	pityLegendaryAfter: number?, -- guaranteed Legendary+ after N misses
+	pity: { hatches: number, guarantee: RarityId }?, -- meter fills per hatch; full = guaranteed tier or better
+	minPlayers: number?, -- Party Egg: needs this many players hatching nearby
+	requiresWeather: string?, -- only hatchable during this weather (e.g. Void Rift)
+	availableUntil: number?, -- unix time; limited event eggs
+}
+
+export type WeatherDef = {
+	id: string,
+	displayName: string,
+	areaIds: { string }, -- areas this weather can roll in
+	weight: number,
+	durationSeconds: number,
+	buff: string?, -- BuffDef id applied to everyone in the area
+	opensEgg: string?, -- EggDef id that becomes hatchable
+}
+
+export type ShopStock = {
+	itemId: string, -- egg id or buff (potion) id
+	kind: "Egg" | "Potion",
+	weight: number,
+	price: number,
+	quantity: number, -- per player per restock
+}
+
+export type ServerShopConfig = {
+	restockSeconds: number,
+	slots: number,
+	stock: { ShopStock },
+}
+
+export type OnboardingConfig = {
+	guaranteedRareByHatch: number, -- first Rare no later than this hatch
+	guaranteedEpicByHatch: number,
+	starterCoins: number, -- enough for the first hatch within ~30s
+	starterPackDelaySeconds: number,
+}
+
+export type SocialConfig = {
+	friendLuckPerFriend: number,
+	friendLuckCap: number,
+	groupId: number, -- 0 = none
+	groupLuckBonus: number,
+	partyLuckBonus: number,
+	crossServerAnnounceMinRarity: RarityId,
+}
+
+export type IndexReward = {
+	rarity: RarityId?, -- complete every pet of this rarity
+	variant: VariantId?, -- ...in this variant
+	shiny: boolean?,
+	buff: string, -- permanent BuffDef id
+}
+
+export type ProgressionConfig = {
+	areaCostGrowth: number, -- each area costs roughly this multiple of the last
+	rebirthBaseCost: number,
+	rebirthCostGrowth: number,
+	rebirthCoinBonus: number, -- permanent coin multiplier per rebirth
+	offlineEarningsCapHours: number,
+	dailyStreakDays: number,
+}
+
+export type WeeklyEventConfig = {
+	weekday: number, -- 1 = Sunday ... 7 = Saturday, UTC
+	hourUtc: number,
+	durationHours: number,
+	buff: string,
 }
 
 export type AreaDef = {
@@ -77,6 +171,7 @@ export type AreaDef = {
 
 export type PetSystemConfig = {
 	shinyChance: number, -- 1 in N, independent roll on every hatch
+	goldenOnHatchChance: number, -- 1 in N, hatch directly as Golden
 	shinyMultiplier: number,
 	hugeMultiplier: number,
 	baseEquipSlots: number,
@@ -84,9 +179,15 @@ export type PetSystemConfig = {
 	maxLuckMultiplier: number,
 }
 
+export type ProductDef = {
+	id: number, -- Creator Dashboard id (0 until created)
+	robux: number, -- target price, for reference and balancing
+	grantsBuff: string?,
+}
+
 export type MonetizationConfig = {
-	gamePasses: { [string]: number }, -- name -> game pass id
-	developerProducts: { [string]: number }, -- name -> product id
+	gamePasses: { [string]: ProductDef },
+	developerProducts: { [string]: ProductDef },
 }
 
 export type GameConfig = {
@@ -99,6 +200,14 @@ export type GameConfig = {
 	eggs: { EggDef },
 	areas: { AreaDef },
 	petSystem: PetSystemConfig,
+	buffs: { BuffDef },
+	weather: { WeatherDef },
+	serverShop: ServerShopConfig,
+	onboarding: OnboardingConfig,
+	social: SocialConfig,
+	indexRewards: { IndexReward },
+	progression: ProgressionConfig,
+	weeklyEvent: WeeklyEventConfig,
 	monetization: MonetizationConfig,
 }
 
@@ -120,7 +229,15 @@ export type PlayerProfile = {
 	unlockedAreas: { string },
 	pets: { [string]: OwnedPet }, -- keyed by uid
 	equipped: { string }, -- list of uids
-	pity: { [string]: number }, -- eggId -> hatches since last Legendary+
+	pity: { [string]: number }, -- eggId -> pity meter progress
+	totalHatches: number,
+	index: { [string]: boolean }, -- "petId:variant:shiny" discovered
+	activeBuffs: { [string]: number }, -- buff id -> expiry unix time
+	ownedPasses: { string },
+	processedReceipts: { [string]: boolean }, -- purchase ids already granted
+	loginStreak: number,
+	lastLogin: number,
+	starterPackSeen: boolean,
 }
 
 return nil
