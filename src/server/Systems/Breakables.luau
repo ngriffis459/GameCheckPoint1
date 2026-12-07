@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ActiveGame = require(Shared.ActiveGame)
 local Guard = require(Shared.Util.Guard)
+local MapTags = require(Shared.MapTags)
 local Types = require(Shared.Types)
 local Events = require(script.Parent.Parent.Events)
 local Net = require(script.Parent.Parent.Net)
@@ -21,7 +22,7 @@ local Pets = require(script.Parent.Pets)
 
 type Profile = Types.PlayerProfile
 
-local REGION_TAG = "BreakableRegion"
+local REGION_TAG = MapTags.BreakableRegion
 local TICK = 0.5
 local BATCH_INTERVAL = 0.2
 local FOCUS_RANGE = 60

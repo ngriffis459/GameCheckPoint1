@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ActiveGame = require(Shared.ActiveGame)
 local Guard = require(Shared.Util.Guard)
+local MapTags = require(Shared.MapTags)
 local PetMath = require(Shared.PetMath)
 local Types = require(Shared.Types)
 local Events = require(script.Parent.Parent.Events)
@@ -24,7 +25,7 @@ local Purchases = require(script.Parent.Purchases)
 type Profile = Types.PlayerProfile
 type OwnedPet = Types.OwnedPet
 
-local EGG_STAND_TAG = "EggStand"
+local EGG_STAND_TAG = MapTags.EggStand
 
 local Hatching = {}
 
