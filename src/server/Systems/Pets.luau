@@ -315,6 +315,22 @@ local function onCraft(player: Player, uid: unknown)
 	end
 end
 
+-- Compact equipped-pet list for other clients to render followers:
+-- "petId|variant|shiny|huge|trait;..." with shiny/huge as 1/0.
+function Pets.publishEquipped(player: Player, profile: Profile)
+	local parts = {}
+	for _, pet in Pets.equipped(profile) do
+		table.insert(
+			parts,
+			`{pet.petId}|{pet.variant}|{if pet.shiny then 1 else 0}|{if pet.huge then 1 else 0}|{pet.trait or ""}`
+		)
+	end
+	local value = table.concat(parts, ";")
+	if player:GetAttribute("EquippedPets") ~= value then
+		player:SetAttribute("EquippedPets", value)
+	end
+end
+
 function Pets.init()
 	Net.on("EquipPet", { rate = 5, burst = 10 }, onEquip)
 	Net.on("EquipBest", { rate = 1, burst = 2 }, onEquipBest)
