@@ -47,8 +47,8 @@ Sources: [Roblox discovery update](https://about.roblox.com/newsroom/2026/06/opt
 ```luau
 export type CurrencyId = "Coins" | "Gems" | "VoidShards" | "TraitShards"
 ```
-Profile: replace `coins: number` with `currencies: { [CurrencyId]: number }`
-(migration: `currencies.Coins = old.coins`).
+Profile: `currencies: { [CurrencyId]: number }` from schema v1 (nothing has
+shipped, so no migration is needed).
 
 ---
 
