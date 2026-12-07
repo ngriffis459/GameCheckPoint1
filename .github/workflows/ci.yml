@@ -34,7 +34,7 @@ jobs:
       - name: Build place
         run: |
           wally install
-          mkdir -p build
+          mkdir -p build Packages ServerPackages
           rojo build default.project.json -o build/Game.rbxlx
 
       - name: Upload place file
