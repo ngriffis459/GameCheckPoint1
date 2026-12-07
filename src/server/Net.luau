@@ -1,13 +1,14 @@
 --!strict
 -- Server side of the remote boundary. Creates every remote from the shared
--- list and routes client events through one place, so validation and rate
--- limiting (added in step 2) wrap every handler automatically.
+-- list and routes client events through one place, so every handler is
+-- rate limited before it runs.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Remotes = require(Shared.Remotes)
+local RateLimit = require(script.Parent.RateLimit)
 
 type RemoteName = Remotes.RemoteName
 
@@ -33,10 +34,16 @@ local function get(name: RemoteName): RemoteEvent
 	return remote
 end
 
+export type Limit = { rate: number, burst: number }
+
 -- Handlers receive the player first. Arguments are untrusted and must be
--- type-checked by the handler before use.
-function Net.on(name: RemoteName, handler: (player: Player, ...unknown) -> ())
+-- validated with Shared.Util.Guard before use. Requests over the limit are
+-- dropped silently.
+function Net.on(name: RemoteName, limit: Limit, handler: (player: Player, ...unknown) -> ())
 	get(name).OnServerEvent:Connect(function(player: Player, ...: unknown)
+		if not RateLimit.allow(player, name, limit.rate, limit.burst) then
+			return
+		end
 		handler(player, ...)
 	end)
 end

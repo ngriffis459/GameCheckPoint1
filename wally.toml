@@ -1,5 +1,5 @@
 [package]
-name = "ngriffis459/base_game_architecture"
+name = "ngriffis459/base-game-architecture"
 version = "0.1.0"
 registry = "https://github.com/UpliftGames/wally-index"
 realm = "shared"
@@ -9,4 +9,4 @@ realm = "shared"
 # Trove = "sleitnick/trove@1"
 
 [server-dependencies]
-# ProfileStore = "loleris/profilestore@1"
+ProfileStore = "lm-loleris/profilestore@1.0.3"
