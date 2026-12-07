@@ -237,6 +237,131 @@ local builders: { [Types.AreaDecor]: Builder } = {
 			light(p, theme.accentColor, 12)
 		end
 	end,
+
+	Burrow = function(theme, at, rng, parent, lit)
+		if rng:NextNumber() < 0.55 then
+			-- Arching roots poking out of the dirt.
+			for _ = 1, rng:NextInteger(2, 3) do
+				local len = rng:NextNumber(6, 12)
+				local root = part(
+					"Root",
+					Vector3.new(len, 1, 1),
+					CFrame.new(at + Vector3.new(rng:NextNumber(-2, 2), 0.6, rng:NextNumber(-2, 2)))
+						* CFrame.Angles(
+							0,
+							rng:NextNumber(0, math.pi * 2),
+							math.rad(rng:NextNumber(10, 35))
+						),
+					Color3.fromRGB(95, 65, 45),
+					Enum.Material.Wood,
+					parent,
+					true
+				)
+				root.Shape = Enum.PartType.Cylinder
+			end
+		else
+			-- Lantern hanging on a post.
+			part(
+				"Post",
+				Vector3.new(0.6, 9, 0.6),
+				CFrame.new(at + Vector3.new(0, 4.5, 0)),
+				Color3.fromRGB(80, 60, 45),
+				Enum.Material.Wood,
+				parent,
+				true
+			)
+			part(
+				"Arm",
+				Vector3.new(3, 0.4, 0.4),
+				CFrame.new(at + Vector3.new(1.3, 8.8, 0)),
+				Color3.fromRGB(80, 60, 45),
+				Enum.Material.Wood,
+				parent,
+				false
+			)
+			local lamp = ball(
+				"Lantern",
+				1.3,
+				CFrame.new(at + Vector3.new(2.5, 7.6, 0)),
+				theme.accentColor,
+				Enum.Material.Neon,
+				parent,
+				false
+			)
+			if lit then
+				light(lamp, theme.accentColor, 18)
+			end
+		end
+	end,
+
+	Geodes = function(theme, at, rng, parent, lit)
+		local size = rng:NextNumber(7, 12)
+		ball(
+			"Geode",
+			size,
+			CFrame.new(at + Vector3.new(0, size * 0.2, 0)),
+			vary(theme.wallColor, rng, 0.05),
+			Enum.Material.Rock,
+			parent,
+			true
+		)
+		for i = 1, rng:NextInteger(3, 6) do
+			local h = rng:NextNumber(2, 5)
+			local yaw = rng:NextNumber(0, math.pi * 2)
+			local p = part(
+				"GeodeCrystal",
+				Vector3.new(0.9, h, 0.9),
+				CFrame.new(at + Vector3.new(0, size * 0.35, 0))
+					* CFrame.Angles(0, yaw, 0)
+					* CFrame.new(0, 0, -size * 0.45)
+					* CFrame.Angles(math.rad(-50 + rng:NextNumber(-15, 15)), 0, 0),
+				vary(theme.accentColor, rng, 0.08),
+				if i == 1 then Enum.Material.Neon else Enum.Material.Glass,
+				parent,
+				false
+			)
+			if i == 1 and lit then
+				light(p, theme.accentColor, 14)
+			end
+		end
+	end,
+
+	Mushrooms = function(theme, at, rng, parent, lit)
+		for i = 1, rng:NextInteger(1, 3) do
+			local h = if i == 1 then rng:NextNumber(6, 12) else rng:NextNumber(2, 4)
+			local pos = at
+				+ (
+					if i == 1
+						then Vector3.zero
+						else Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
+				)
+			part(
+				"Stem",
+				Vector3.new(h * 0.15 + 0.4, h, h * 0.15 + 0.4),
+				CFrame.new(pos + Vector3.new(0, h / 2, 0)),
+				Color3.fromRGB(225, 220, 200),
+				Enum.Material.SmoothPlastic,
+				parent,
+				i == 1
+			)
+			local capSize = h * 0.7 + 1.5
+			local cap = part(
+				"Cap",
+				Vector3.new(capSize, capSize * 0.45, capSize),
+				CFrame.new(pos + Vector3.new(0, h, 0)),
+				vary(theme.accentColor, rng, 0.08),
+				Enum.Material.Neon,
+				parent,
+				false
+			)
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			mesh.Parent = cap
+			if i == 1 and lit then
+				light(cap, theme.accentColor, 16)
+			end
+		end
+	end,
 }
 
 function Decor.build(theme: Types.AreaTheme, options: Options)
