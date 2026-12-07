@@ -21,6 +21,7 @@ local Decor = require(script.Decor)
 local AREA_SIZE = 160 -- each area is a square floor this many studs wide
 local HALF = AREA_SIZE / 2
 local WALL_HEIGHT = 24
+local CEILING_HEIGHT = 48 -- roof height for cave themes
 local GATE_WIDTH = 32
 local FLOOR_THICKNESS = 4
 
@@ -139,14 +140,25 @@ local function buildFloor(area: Types.AreaDef, parent: Instance)
 	floor:SetAttribute("AreaId", area.id)
 	CollectionService:AddTag(floor, MapTags.AreaZone)
 
-	-- Side walls so players can't walk off the map.
+	-- Side walls so players can't walk off the map; caves get a roof.
+	local wallHeight = if theme.ceiling then CEILING_HEIGHT else WALL_HEIGHT
 	for _, side in { -1, 1 } do
 		makePart({
 			name = "SideWall",
-			size = Vector3.new(2, WALL_HEIGHT, AREA_SIZE),
-			cframe = CFrame.new(side * (HALF + 1), WALL_HEIGHT / 2, z),
+			size = Vector3.new(2, wallHeight, AREA_SIZE),
+			cframe = CFrame.new(side * (HALF + 1), wallHeight / 2, z),
 			color = theme.wallColor,
 			material = Enum.Material.Slate,
+			parent = parent,
+		})
+	end
+	if theme.ceiling then
+		makePart({
+			name = "Ceiling",
+			size = Vector3.new(AREA_SIZE + 4, 4, AREA_SIZE),
+			cframe = CFrame.new(0, CEILING_HEIGHT + 2, z),
+			color = theme.wallColor,
+			material = Enum.Material.Rock,
 			parent = parent,
 		})
 	end
@@ -174,6 +186,19 @@ local function buildGateWall(fromArea: Types.AreaDef, toArea: Types.AreaDef, par
 			cframe = CFrame.new(side * (GATE_WIDTH / 2 + wallWidth / 2), WALL_HEIGHT / 2, z),
 			color = theme.wallColor,
 			material = Enum.Material.Slate,
+			parent = parent,
+		})
+	end
+
+	-- Caves: close the gap between the gate wall and the roof.
+	if themeOf(fromArea).ceiling or theme.ceiling then
+		local h = CEILING_HEIGHT - WALL_HEIGHT
+		makePart({
+			name = "GateLintel",
+			size = Vector3.new(AREA_SIZE, h, 2),
+			cframe = CFrame.new(0, WALL_HEIGHT + h / 2, z),
+			color = theme.wallColor,
+			material = Enum.Material.Rock,
 			parent = parent,
 		})
 	end
@@ -375,9 +400,9 @@ function World.init()
 		for _, z in { areaCenterZ(first) - HALF, areaCenterZ(last) + HALF } do
 			makePart({
 				name = "EndWall",
-				size = Vector3.new(AREA_SIZE, WALL_HEIGHT, 2),
-				cframe = CFrame.new(0, WALL_HEIGHT / 2, z),
-				color = Color3.fromRGB(90, 90, 100),
+				size = Vector3.new(AREA_SIZE, CEILING_HEIGHT, 2),
+				cframe = CFrame.new(0, CEILING_HEIGHT / 2, z),
+				color = themeOf(if z < 0 then first else last).wallColor,
 				material = Enum.Material.Slate,
 				parent = map,
 			})

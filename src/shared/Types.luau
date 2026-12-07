@@ -166,7 +166,15 @@ export type WeeklyEventConfig = {
 
 -- Look of an area: floor, props and the lighting the client blends to when a
 -- player walks in. Purely visual; nothing here affects gameplay.
-export type AreaDecor = "Trees" | "Crystals" | "Lava" | "Clouds" | "VoidShards"
+export type AreaDecor =
+	"Trees"
+	| "Crystals"
+	| "Lava"
+	| "Clouds"
+	| "VoidShards"
+	| "Burrow" -- roots and hanging lanterns
+	| "Geodes" -- cracked hollow geodes lined with crystals
+	| "Mushrooms" -- glowing mushroom forest
 
 export type AreaTheme = {
 	floorColor: Color3,
@@ -174,6 +182,7 @@ export type AreaTheme = {
 	wallColor: Color3,
 	accentColor: Color3, -- gates, glowing props
 	decor: AreaDecor,
+	ceiling: boolean?, -- enclose the area (caves); taller walls and a rock roof
 	clockTime: number, -- 0-24
 	ambient: Color3,
 	outdoorAmbient: Color3,

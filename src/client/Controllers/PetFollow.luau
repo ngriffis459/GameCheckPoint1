@@ -17,6 +17,7 @@ local RENDER_DISTANCE = 160
 local FOLLOW_DISTANCE = 6
 local SPACING = 3.2
 local SMOOTHING = 10 -- higher = snappier
+local OTHER_PLAYER_CAP = 6 -- UI rules: at most 6 pets per other player; yours all show
 
 type Pet = { model: Model, effects: RarityEffects.Handle, cf: CFrame }
 type Owner = { key: string, pets: { Pet } }
@@ -26,7 +27,7 @@ local PetFollow = {}
 local owners: { [Player]: Owner } = {}
 local folder: Folder
 
-local function parse(value: unknown): { { petId: string, look: RarityEffects.Look } }
+local function parse(value: unknown, cap: number): { { petId: string, look: RarityEffects.Look } }
 	local out = {}
 	if typeof(value) ~= "string" then
 		return out
@@ -48,8 +49,8 @@ local function parse(value: unknown): { { petId: string, look: RarityEffects.Loo
 				},
 			})
 		end
-		if #out >= 12 then
-			break -- hard cap per player, whatever the attribute says
+		if #out >= cap then
+			break
 		end
 	end
 	return out
@@ -67,7 +68,8 @@ local function rebuild(player: Player, owner: Owner, value: unknown)
 	clear(owner)
 	local root = player.Character and player.Character.PrimaryPart
 	local start = if root then root.CFrame else CFrame.new()
-	for _, entry in parse(value) do
+	local cap = if player == Players.LocalPlayer then 12 else OTHER_PLAYER_CAP
+	for _, entry in parse(value, cap) do
 		local model = PetModels.build(entry.petId)
 		model:PivotTo(start)
 		model.Parent = folder
