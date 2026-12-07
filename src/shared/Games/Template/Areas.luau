@@ -1,4 +1,6 @@
 --!strict
+-- Area numbers are first-pass guesses; the balance test is the source of truth.
+
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local areas: { Types.AreaDef } = {
@@ -7,6 +9,9 @@ local areas: { Types.AreaDef } = {
 		displayName = "Meadow",
 		order = 1,
 		unlockCost = 0,
+		baseHp = 10,
+		baseCoins = 12, -- tuned by tests/balance.spec.luau: Crystal Caves at ~5 min
+		maxBreakables = 60,
 		theme = {
 			floorColor = Color3.fromRGB(106, 176, 76),
 			floorMaterial = Enum.Material.Grass,
@@ -27,6 +32,9 @@ local areas: { Types.AreaDef } = {
 		displayName = "Crystal Caves",
 		order = 2,
 		unlockCost = 5_000,
+		baseHp = 600,
+		baseCoins = 120,
+		maxBreakables = 60,
 		theme = {
 			floorColor = Color3.fromRGB(70, 70, 110),
 			floorMaterial = Enum.Material.Slate,
@@ -47,6 +55,9 @@ local areas: { Types.AreaDef } = {
 		displayName = "Volcano",
 		order = 3,
 		unlockCost = 250_000,
+		baseHp = 40_000,
+		baseCoins = 4_000,
+		maxBreakables = 60,
 		theme = {
 			floorColor = Color3.fromRGB(60, 45, 40),
 			floorMaterial = Enum.Material.Basalt,
@@ -67,6 +78,9 @@ local areas: { Types.AreaDef } = {
 		displayName = "Sky Kingdom",
 		order = 4,
 		unlockCost = 20_000_000,
+		baseHp = 3_000_000,
+		baseCoins = 200_000,
+		maxBreakables = 60,
 		theme = {
 			floorColor = Color3.fromRGB(235, 240, 250),
 			floorMaterial = Enum.Material.Marble,
@@ -87,6 +101,9 @@ local areas: { Types.AreaDef } = {
 		displayName = "The Void",
 		order = 5,
 		unlockCost = 2_500_000_000,
+		baseHp = 250_000_000,
+		baseCoins = 15_000_000,
+		maxBreakables = 60,
 		theme = {
 			floorColor = Color3.fromRGB(25, 15, 40),
 			floorMaterial = Enum.Material.Glass,

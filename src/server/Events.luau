@@ -17,7 +17,13 @@ return table.freeze({
 	-- Fired by step 3/4 systems:
 	PetHatched = Signal.new() :: Signal.Signal<Player, Types.OwnedPet, string>, -- pet, eggId
 	PetCrafted = Signal.new() :: Signal.Signal<Player, Types.OwnedPet>,
+	BreakableFocused = Signal.new() :: Signal.Signal<Player, number>,
+	PetEquipped = Signal.new() :: Signal.Signal<Player, string>,
 	BreakableBroken = Signal.new() :: Signal.Signal<Player, string>, -- breakable id
 	BossDamaged = Signal.new() :: Signal.Signal<Player, string, number>, -- boss id, damage
 	BossDefeated = Signal.new() :: Signal.Signal<Player, string>,
+	BossJoined = Signal.new() :: Signal.Signal<Player, string>,
+	GiantChestBroken = Signal.new() :: Signal.Signal<Player, string>, -- area id
+	QuestClaimed = Signal.new() :: Signal.Signal<Player, string>,
+	WeatherChanged = Signal.new() :: Signal.Signal<string, string?>, -- area id, weather id
 })

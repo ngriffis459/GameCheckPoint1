@@ -14,19 +14,21 @@ local monetization: Types.MonetizationConfig = {
 		ExtraEquipSlots = { id = 0, robux = 199 },
 		ExtraStorage = { id = 0, robux = 99 },
 		-- Luck (stack)
-		Lucky = { id = 0, robux = 299, grantsBuff = "Lucky" },
-		SuperLucky = { id = 0, robux = 799, grantsBuff = "SuperLucky" },
-		-- Season premium track (re-sold each season)
-		SeasonPass = { id = 0, robux = 399 },
+		Lucky = { id = 0, robux = 299, grantsBuff = "Lucky", paidRandom = true },
+		SuperLucky = { id = 0, robux = 799, grantsBuff = "SuperLucky", paidRandom = true },
 		-- Anchor
-		ShinyHunter = { id = 0, robux = 1_199, grantsBuff = "ShinyHunter" },
-		HugeHunter = { id = 0, robux = 1_499, grantsBuff = "HugeHunter" },
+		ShinyHunter = { id = 0, robux = 1_199, grantsBuff = "ShinyHunter", paidRandom = true },
+		HugeHunter = { id = 0, robux = 1_499, grantsBuff = "HugeHunter", paidRandom = true },
 	},
 	developerProducts = {
-		StarterPack = { id = 0, robux = 79 }, -- shown once after ~10 min
-		LuckPotion = { id = 0, robux = 49, grantsBuff = "LuckPotion" },
-		ShinyPotion = { id = 0, robux = 99, grantsBuff = "ShinyPotion" },
-		ServerLuck = { id = 0, robux = 199, grantsBuff = "ServerLuck" }, -- announces the buyer
+		StarterPack = { id = 0, robux = 79 }, -- shown once after ~10 min; never grants Coins (keeps coin eggs out of paid-random scope)
+		LuckPotion = { id = 0, robux = 49, grantsBuff = "LuckPotion", paidRandom = true },
+		ShinyPotion = { id = 0, robux = 99, grantsBuff = "ShinyPotion", paidRandom = true },
+		ServerLuck = { id = 0, robux = 199, grantsBuff = "ServerLuck", paidRandom = true }, -- announces the buyer
+		-- Season pass: a new product id each season (season pets are never re-sold)
+		SeasonPremium = { id = 0, robux = 399 },
+		SeasonTierSkip1 = { id = 0, robux = 49 },
+		SeasonTierSkip10 = { id = 0, robux = 399 },
 	},
 }
 

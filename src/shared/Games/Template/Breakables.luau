@@ -1,51 +1,52 @@
 --!strict
--- The core earning loop: equipped pets attack breakables in the area.
--- Health is in pet-power units; coins scale with area.
+-- Breakable kinds (design spec section 2). HP and coins scale with each
+-- area's baseHp and baseCoins, so a new area needs no new breakables.
 
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local breakables: { Types.BreakableDef } = {
 	{
-		id = "MeadowPile",
-		displayName = "Coin Pile",
-		areaId = "Meadow",
-		health = 10,
-		coins = 5,
+		kind = "CoinPile",
+		hpMultiplier = 1,
+		coinMultiplier = 1,
+		gemChance = 0,
 		spawnWeight = 70,
+		modelName = "CoinPile",
 	},
 	{
-		id = "MeadowChest",
-		displayName = "Chest",
-		areaId = "Meadow",
-		health = 200,
-		coins = 150,
+		kind = "Crystal",
+		hpMultiplier = 4,
+		coinMultiplier = 5,
+		gemChance = 0.02,
+		gems = 1,
 		spawnWeight = 25,
+		modelName = "Crystal",
 	},
 	{
-		id = "MeadowGiantChest",
-		displayName = "Giant Chest",
-		areaId = "Meadow",
-		health = 5_000,
-		coins = 5_000,
+		kind = "Chest",
+		hpMultiplier = 25,
+		coinMultiplier = 30,
+		gemChance = 0.5,
+		gems = 3,
+		potionChance = 0.05,
+		potionTable = { { buffId = "LuckPotion", weight = 1 } },
 		spawnWeight = 5,
-		eggDropChance = 20,
-		eggDrop = "MeadowEgg",
+		modelName = "Chest",
 	},
 	{
-		id = "CaveCrystal",
-		displayName = "Crystal",
-		areaId = "CrystalCaves",
-		health = 500,
-		coins = 250,
-		spawnWeight = 70,
-	},
-	{
-		id = "CaveGeode",
-		displayName = "Geode",
-		areaId = "CrystalCaves",
-		health = 25_000,
-		coins = 15_000,
-		spawnWeight = 5,
+		kind = "GiantChest",
+		hpMultiplier = 400,
+		coinMultiplier = 500,
+		gemChance = 1,
+		gems = 25,
+		potionChance = 1,
+		potionTable = {
+			{ buffId = "LuckPotion", weight = 3 },
+			{ buffId = "ShinyPotion", weight = 1 },
+		},
+		spawnWeight = 0, -- timed: spawned by the live timers system
+		respawnSeconds = 600,
+		modelName = "GiantChest",
 	},
 }
 

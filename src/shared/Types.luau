@@ -116,6 +116,7 @@ export type ShopStock = {
 	kind: "Egg" | "Potion",
 	weight: number,
 	price: number,
+	currency: CurrencyId,
 	quantity: number, -- per player per restock
 }
 
@@ -125,11 +126,20 @@ export type ServerShopConfig = {
 	stock: { ShopStock },
 }
 
+export type OnboardingStep = {
+	id: string,
+	text: string,
+	completeOn: "Hatch" | "FocusBreakable" | "EquipPet" | "UnlockArea" | "ClaimQuest",
+	count: number?,
+}
+
 export type OnboardingConfig = {
 	guaranteedRareByHatch: number, -- first Rare no later than this hatch
 	guaranteedEpicByHatch: number,
 	starterCoins: number, -- enough for the first hatch within ~30s
 	starterPackDelaySeconds: number,
+	steps: { OnboardingStep },
+	firstAreaTargetSeconds: number, -- balance target used by the balance test
 }
 
 export type SocialConfig = {
@@ -197,6 +207,9 @@ export type AreaDef = {
 	displayName: string,
 	order: number,
 	unlockCost: number,
+	baseHp: number, -- CoinPile HP in this area
+	baseCoins: number, -- CoinPile reward in this area
+	maxBreakables: number, -- alive at once in this area
 	theme: AreaTheme?,
 }
 
@@ -208,12 +221,19 @@ export type PetSystemConfig = {
 	baseEquipSlots: number,
 	baseStorage: number,
 	maxLuckMultiplier: number,
+	hatchCooldown: number, -- seconds per open; FastHatch halves it
+	hatchRange: number, -- studs from the egg stand
+	partyRange: number, -- studs: players near a Party Egg count toward minPlayers
+	levelPowerBonus: number, -- +fraction power per level above 1
 }
 
 export type ProductDef = {
 	id: number, -- Creator Dashboard id (0 until created)
 	robux: number, -- target price, for reference and balancing
 	grantsBuff: string?,
+	-- Roblox treats paid luck boosts like paid random items: show the numeric
+	-- effect before purchase and hide them where ArePaidRandomItemsRestricted.
+	paidRandom: boolean?,
 }
 
 export type MonetizationConfig = {
@@ -221,70 +241,132 @@ export type MonetizationConfig = {
 	developerProducts: { [string]: ProductDef },
 }
 
+export type BreakableKind = "CoinPile" | "Crystal" | "Chest" | "GiantChest"
+
+export type TraitEffect = {
+	power: number?, -- +fraction, e.g. 1 = x2 power
+	attackSpeed: number?,
+	coins: number?, -- +fraction on coins from this pet's hits
+	damageVs: { [BreakableKind]: number }?,
+	bossDamage: number?,
+	gemDrop: number?,
+	luck: number?, -- player-wide, capped by stackCap
+	goldenChance: number?, -- player-wide, capped by stackCap
+}
+
 export type TraitDef = {
 	id: string,
 	displayName: string,
-	weight: number, -- relative chance among traits
-	effect: BuffEffect, -- applied while the pet is equipped
-	powerMultiplier: number?,
-	scale: number?, -- visual size, e.g. Giant
+	weight: number,
+	effect: TraitEffect,
+	stackCap: number?, -- cap for player-wide effects (luck, goldenChance)
+	onlyFromAreas: { string }?,
+	announce: boolean,
 }
 
 export type BreakableDef = {
-	id: string,
-	displayName: string,
-	areaId: string,
-	health: number, -- damage needed, dealt by equipped pets' power
-	coins: number,
-	spawnWeight: number,
-	eggDropChance: number?, -- 1 in N to drop an egg
-	eggDrop: string?,
+	kind: BreakableKind,
+	hpMultiplier: number, -- x area baseHp
+	coinMultiplier: number, -- x area baseCoins
+	gemChance: number, -- 0-1
+	gems: number?,
+	potionTable: { { buffId: string, weight: number } }?,
+	potionChance: number?, -- 0-1
+	spawnWeight: number, -- 0 for timed kinds (GiantChest)
+	respawnSeconds: number?,
+	modelName: string,
 }
 
 export type BossDef = {
 	id: string,
 	displayName: string,
-	areaId: string,
-	health: number, -- scaled by player count at spawn
-	spawnEverySeconds: number,
-	fightSeconds: number,
-	minDamageShare: number, -- fraction of health needed to earn rewards
-	rewardEgg: string,
-	rewardCoins: number,
+	modelName: string,
+	baseHp: number,
+	tierAreaId: string, -- HP scales up if participants have later areas
+	attacks: { { id: string, cooldown: number, radius: number, stunSeconds: number } }, -- client telegraphs
+	rewards: { gems: number, voidShards: number?, traitShards: number },
+	drops: { { petId: string, chance: number, huge: boolean? } }, -- chance = 1 in N
 }
 
-export type QuestGoal =
+export type WorldBossConfig = {
+	intervalSeconds: number,
+	stormIntervalSeconds: number, -- during the weekly event
+	warnSeconds: number,
+	maxFightSeconds: number,
+	arenaRadius: number, -- studs from the arena Center that count as joined
+	participationMinDamageShare: number,
+	participationMinSeconds: number,
+	hpPerExtraPlayer: number,
+	failRewardShare: number,
+	topDamageGemMultiplier: number,
+	bosses: { BossDef },
+}
+
+export type GiantChestConfig = {
+	intervalSeconds: number,
+	stormIntervalSeconds: number,
+	warnSeconds: number,
+}
+
+export type QuestType =
 	"HatchEggs"
-	| "BreakObjects"
-	| "DefeatBoss"
+	| "BreakBreakables"
+	| "BreakGiantChest"
+	| "JoinBoss"
+	| "CraftVariant"
+	| "PlayWithFriend" -- minutes in a server with a friend
 	| "EarnCoins"
-	| "CraftPets"
-	| "PlayWithFriends"
+	| "HatchDuringWeather"
 
 export type QuestDef = {
 	id: string,
-	cadence: "Daily" | "Weekly",
-	goal: QuestGoal,
-	target: number,
-	areaId: string?,
-	rewardCoins: number?,
-	rewardBuff: string?,
-	seasonXp: number,
+	type: QuestType,
+	weight: number,
+	countByArea: { [string]: number }, -- player's highest area id -> target
+	filter: { kind: BreakableKind?, variant: VariantId?, weatherId: string? }?,
+	rewards: { gems: number, seasonXp: number, buffId: string? },
 }
 
-export type SeasonTier = {
-	xp: number, -- cumulative XP to reach this tier
-	free: { coins: number?, buff: string?, egg: string?, petId: string? }?,
-	premium: { coins: number?, buff: string?, egg: string?, petId: string? }?,
+export type QuestConfig = {
+	dailyCount: number,
+	weeklyCount: number,
+	daily: { QuestDef },
+	weekly: { QuestDef },
+	dailyCompletionBonus: { gems: number, buffId: string? },
+	freeRerollsPerDay: number,
 }
 
-export type SeasonConfig = {
+export type SeasonReward = {
+	gems: number?,
+	buffId: string?,
+	petId: string?,
+	huge: boolean?,
+	traitShards: number?,
+	title: string?,
+	eggSkin: string?,
+}
+
+export type SeasonDef = {
 	id: string,
 	displayName: string,
-	startsAt: number, -- unix time
+	startsAt: number, -- unix, UTC
 	endsAt: number,
-	premiumProduct: string, -- key in monetization.gamePasses
-	tiers: { SeasonTier },
+	xpPerTier: number,
+	tiers: number,
+	free: { [number]: SeasonReward },
+	premium: { [number]: SeasonReward },
+	premiumProduct: string, -- developer product name
+	tierSkipProducts: { [string]: number }, -- product name -> tiers granted
+	premiumXpBonus: number,
+	xpSources: {
+		daily: number,
+		dailyBonus: number,
+		weekly: number,
+		boss: number,
+		bossDailyCap: number,
+		giantChest: number,
+		giantChestDailyCap: number,
+	},
 }
 
 export type GameConfig = {
@@ -306,12 +388,13 @@ export type GameConfig = {
 	progression: ProgressionConfig,
 	weeklyEvent: WeeklyEventConfig,
 	traits: { TraitDef },
+	traitChance: number, -- 1 in N hatches gets a trait
 	breakables: { BreakableDef },
-	bosses: { BossDef },
-	quests: { QuestDef },
-	dailyQuestCount: number,
-	weeklyQuestCount: number,
-	season: SeasonConfig,
+	worldBoss: WorldBossConfig,
+	giantChest: GiantChestConfig,
+	weatherSlotSeconds: number, -- each area rolls weather once per slot
+	quests: QuestConfig,
+	season: SeasonDef,
 	monetization: MonetizationConfig,
 }
 
@@ -325,6 +408,7 @@ export type OwnedPet = {
 	level: number,
 	xp: number,
 	serial: number?,
+	locked: boolean,
 }
 
 export type PlayerProfile = {
@@ -333,6 +417,7 @@ export type PlayerProfile = {
 	rebirths: number,
 	unlockedAreas: { string },
 	pets: { [string]: OwnedPet }, -- keyed by uid
+	nextPetId: number,
 	equipped: { string }, -- list of uids
 	pity: { [string]: number }, -- eggId -> pity meter progress
 	totalHatches: number,
@@ -345,16 +430,36 @@ export type PlayerProfile = {
 	lastLogin: number,
 	lastCoinRate: number, -- coins/sec when last seen, for offline earnings
 	onboarded: boolean,
+	onboardingStep: number, -- index of the current onboarding step; > #steps when done
+	onboardingProgress: number,
 	starterPackSeen: boolean,
-	quests: { [string]: number }, -- active quest id -> progress
-	questsResetAt: { daily: number, weekly: number },
-	season: {
-		id: string,
-		xp: number,
-		premium: boolean,
-		claimedFree: { number },
-		claimedPremium: { number },
-	},
+	shopPurchases: { restock: number, counts: { [string]: number } }, -- per-player stock limits
+	quests: QuestState,
+	season: SeasonState,
+	titles: { string },
+	eggSkins: { string },
+}
+
+export type ActiveQuest = { id: string, target: number, progress: number, claimed: boolean }
+
+export type QuestState = {
+	daily: { ActiveQuest },
+	weekly: { ActiveQuest },
+	dailyAt: number, -- UTC day start these dailies belong to
+	weeklyAt: number, -- UTC week start (Monday)
+	rerollsUsed: number,
+	bonusClaimed: boolean,
+}
+
+export type SeasonState = {
+	id: string,
+	xp: number,
+	premium: boolean,
+	claimedFree: { number },
+	claimedPremium: { number },
+	capDay: number, -- UTC day start for the daily XP caps
+	bossXpToday: number,
+	chestXpToday: number,
 }
 
 return nil

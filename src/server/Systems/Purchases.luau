@@ -60,6 +60,12 @@ function Purchases.canBuyPaidRandomItems(player: Player): boolean
 	return paidRandomRestricted[player] == false
 end
 
+-- True if this product or pass is a paid random item for policy purposes.
+function Purchases.isPaidRandom(name: string): boolean
+	local def = monetization.developerProducts[name] or monetization.gamePasses[name]
+	return def ~= nil and def.paidRandom == true
+end
+
 local function grantPass(player: Player, passName: string)
 	local owned = ownedPasses[player]
 	if not owned or owned[passName] then
@@ -99,6 +105,9 @@ local function checkPolicy(player: Player)
 	if ok and typeof(info) == "table" then
 		paidRandomRestricted[player] = info.ArePaidRandomItemsRestricted == true
 	end
+	-- UI reads this attribute to hide paid random items (Robux eggs, paid
+	-- luck boosts). Defaults to hidden if the policy check failed.
+	player:SetAttribute("PaidRandomAllowed", paidRandomRestricted[player] == false)
 end
 
 local function recordReceipt(profile: Profile, purchaseId: string)
