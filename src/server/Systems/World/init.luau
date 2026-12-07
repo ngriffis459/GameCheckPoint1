@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ActiveGame = require(Shared.ActiveGame)
 local MapTags = require(Shared.MapTags)
 local Types = require(Shared.Types)
+local Decor = require(script.Decor)
 
 local AREA_SIZE = 160 -- each area is a square floor this many studs wide
 local HALF = AREA_SIZE / 2
@@ -23,12 +24,20 @@ local WALL_HEIGHT = 24
 local GATE_WIDTH = 32
 local FLOOR_THICKNESS = 4
 
-local AREA_COLORS: { Color3 } = {
-	Color3.fromRGB(110, 170, 90),
-	Color3.fromRGB(95, 110, 160),
-	Color3.fromRGB(150, 80, 60),
-	Color3.fromRGB(200, 210, 230),
-	Color3.fromRGB(60, 40, 80),
+-- Used for areas whose config has no theme.
+local DEFAULT_THEME: Types.AreaTheme = {
+	floorColor = Color3.fromRGB(110, 170, 90),
+	floorMaterial = Enum.Material.Grass,
+	wallColor = Color3.fromRGB(90, 90, 100),
+	accentColor = Color3.fromRGB(255, 200, 60),
+	decor = "Trees",
+	clockTime = 14,
+	ambient = Color3.fromRGB(110, 110, 110),
+	outdoorAmbient = Color3.fromRGB(150, 150, 150),
+	brightness = 2,
+	fogColor = Color3.fromRGB(200, 225, 255),
+	haze = 0.5,
+	density = 0.25,
 }
 
 local World = {}
@@ -112,15 +121,19 @@ local function areaCenterZ(area: Types.AreaDef): number
 	return (area.order - 1) * AREA_SIZE
 end
 
+local function themeOf(area: Types.AreaDef): Types.AreaTheme
+	return area.theme or DEFAULT_THEME
+end
+
 local function buildFloor(area: Types.AreaDef, parent: Instance)
 	local z = areaCenterZ(area)
-	local color = AREA_COLORS[((area.order - 1) % #AREA_COLORS) + 1]
+	local theme = themeOf(area)
 	local floor = makePart({
 		name = "Floor",
 		size = Vector3.new(AREA_SIZE, FLOOR_THICKNESS, AREA_SIZE),
 		cframe = CFrame.new(0, -FLOOR_THICKNESS / 2, z),
-		color = color,
-		material = Enum.Material.Grass,
+		color = theme.floorColor,
+		material = theme.floorMaterial,
 		parent = parent,
 	})
 	floor:SetAttribute("AreaId", area.id)
@@ -132,7 +145,7 @@ local function buildFloor(area: Types.AreaDef, parent: Instance)
 			name = "SideWall",
 			size = Vector3.new(2, WALL_HEIGHT, AREA_SIZE),
 			cframe = CFrame.new(side * (HALF + 1), WALL_HEIGHT / 2, z),
-			color = color:Lerp(Color3.new(0, 0, 0), 0.4),
+			color = theme.wallColor,
 			material = Enum.Material.Slate,
 			parent = parent,
 		})
@@ -152,13 +165,14 @@ end
 -- Wall across the +Z edge of `fromArea` with a gate into `toArea`.
 local function buildGateWall(fromArea: Types.AreaDef, toArea: Types.AreaDef, parent: Instance)
 	local z = areaCenterZ(fromArea) + HALF
+	local theme = themeOf(toArea)
 	local wallWidth = (AREA_SIZE - GATE_WIDTH) / 2
 	for _, side in { -1, 1 } do
 		makePart({
 			name = "GateWall",
 			size = Vector3.new(wallWidth, WALL_HEIGHT, 2),
 			cframe = CFrame.new(side * (GATE_WIDTH / 2 + wallWidth / 2), WALL_HEIGHT / 2, z),
-			color = Color3.fromRGB(90, 90, 100),
+			color = theme.wallColor,
 			material = Enum.Material.Slate,
 			parent = parent,
 		})
@@ -168,7 +182,7 @@ local function buildGateWall(fromArea: Types.AreaDef, toArea: Types.AreaDef, par
 		name = "Gate",
 		size = Vector3.new(GATE_WIDTH, WALL_HEIGHT, 1),
 		cframe = CFrame.new(0, WALL_HEIGHT / 2, z),
-		color = Color3.fromRGB(255, 200, 60),
+		color = theme.accentColor,
 		material = Enum.Material.ForceField,
 		transparency = 0.3,
 		canCollide = false,
@@ -304,6 +318,28 @@ local function buildHub(firstArea: Types.AreaDef, parent: Instance)
 	end
 end
 
+-- Rectangles {minX, maxX, minZ, maxZ} (Z relative to the area's center)
+-- where decor must not go: paths, stands, regions and arenas stay clear.
+local function clearZones(area: Types.AreaDef, eggs: number, boss: boolean): { { number } }
+	local zones: { { number } } = {
+		{ -16, 16, -HALF, HALF }, -- main path
+		{ -HALF, HALF, -HALF, -HALF + 8 }, -- along the back/gate walls
+		{ -HALF, HALF, HALF - 8, HALF },
+		{ -64, 32, 12, 68 }, -- breakable region
+	}
+	if eggs > 0 then
+		table.insert(zones, { -62, -50 + (eggs - 1) * 25 + 10, -36, -4 })
+	end
+	if boss then
+		table.insert(zones, { 30, HALF, 16, 64 })
+	end
+	if area.order == 1 then
+		table.insert(zones, { 54, HALF, -46, -14 }) -- shop
+		table.insert(zones, { -HALF, -60, -64, -4 }) -- leaderboards
+	end
+	return zones
+end
+
 function World.init()
 	if Workspace:FindFirstChild("Map") then
 		print("[World] using hand-built Workspace.Map")
@@ -360,13 +396,36 @@ function World.init()
 		buildEggStand(egg, area, eggCount[area.id], areaFolders[area.id])
 	end
 
+	local hasBoss: { [string]: boolean } = {}
 	for _, boss in ActiveGame.bosses do
 		local area = areaById[boss.areaId]
 		if area then
+			hasBoss[area.id] = true
 			buildBossArena(boss, area, areaFolders[area.id])
 		else
 			warn(`[World] boss {boss.id} names unknown area {boss.areaId}; skipped`)
 		end
+	end
+
+	for _, area in areas do
+		local keepClear = clearZones(area, eggCount[area.id] or 0, hasBoss[area.id] == true)
+		local z = areaCenterZ(area)
+		local function isFree(x: number, pz: number): boolean
+			local localZ = pz - z
+			for _, r in keepClear do
+				if x >= r[1] and x <= r[2] and localZ >= r[3] and localZ <= r[4] then
+					return false
+				end
+			end
+			return true
+		end
+		Decor.build(themeOf(area), {
+			centerZ = z,
+			halfSize = HALF - 4,
+			seed = area.order,
+			isFree = isFree,
+			parent = areaFolders[area.id],
+		})
 	end
 
 	map.Parent = Workspace
