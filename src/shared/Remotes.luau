@@ -27,6 +27,9 @@ local NAMES: { RemoteName } = {
 	"BreakableEvents", -- server -> client: batched spawn/hp/despawn updates
 	"LiveState", -- server -> client: weather, shop, boss, Giant Chest and event timers
 	"BuyShopItem", -- client -> server: buy a server shop slot
+	"ClaimQuest", -- client -> server: claim a finished quest ("Daily" | "Weekly", index)
+	"RerollQuest", -- client -> server: reroll a daily quest (free once per day)
+	"ClaimSeasonReward", -- client -> server: claim a season tier ("Free" | "Premium", tier)
 }
 
 return table.freeze(NAMES)

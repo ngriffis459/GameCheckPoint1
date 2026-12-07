@@ -97,8 +97,6 @@ local config: Types.GameConfig = {
 	giantChest = { intervalSeconds = 600, stormIntervalSeconds = 180, warnSeconds = 30 },
 	weatherSlotSeconds = 900,
 	quests = require(script.Quests),
-	dailyQuestCount = 3,
-	weeklyQuestCount = 3,
 	season = require(script.Season),
 	monetization = require(script.Monetization),
 }
