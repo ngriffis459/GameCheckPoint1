@@ -1,40 +1,21 @@
-# Compiled Lua sources
-luac.out
+# Roblox build artifacts
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
 
-# luarocks build files
-*.src.rock
-*.zip
-*.tar.gz
+# Wally
+Packages/*
+!Packages/.gitkeep
+ServerPackages/*
+!ServerPackages/.gitkeep
+DevPackages/
+wally.lock
 
-# Object files
-*.o
-*.os
-*.ko
-*.obj
-*.elf
+# Toolchain
+sourcemap.json
+roblox.yml
 
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-*.def
-*.exp
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
+# OS
+.DS_Store
+Thumbs.db
