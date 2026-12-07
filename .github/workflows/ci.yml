@@ -16,6 +16,9 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Compliance check
+        run: bash scripts/compliance-check.sh
+
       - name: Check formatting
         run: stylua --check src
 
@@ -27,3 +30,9 @@ jobs:
           curl -sSL -o luau.zip https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
           unzip -q luau.zip -d luau-bin
           ./luau-bin/luau tests/pure.spec.luau
+
+      - name: Build place
+        run: |
+          wally install
+          mkdir -p build
+          rojo build default.project.json -o build/Game.rbxlx
