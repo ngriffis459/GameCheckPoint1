@@ -44,7 +44,10 @@ end
 local lastHatch: { [Player]: number } = {}
 
 -- Live systems (weather, step 4) plug in here.
-local weatherProvider: (areaId: string, weatherId: string) -> boolean = function()
+local weatherProvider: (areaId: string, weatherId: string) -> boolean = function(
+	_areaId: string,
+	_weatherId: string
+): boolean
 	return false
 end
 
